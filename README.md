@@ -1,3 +1,8 @@
+<p align="center">
+  <img src="docs/banner.svg" width="100%"
+       alt="The Cuckoo's Nest: honeytokens that catch whoever touches them, AI agents included">
+</p>
+
 # The Cuckoo's Nest
 
 [![CI](https://github.com/RandyBauer/cuckoos-nest/actions/workflows/ci.yml/badge.svg)](https://github.com/RandyBauer/cuckoos-nest/actions/workflows/ci.yml)
@@ -75,9 +80,12 @@ naming the agent's client, and returns a dull "permission denied".
 Sign in to plant decoys, copy their bait, retire them, and watch alerts arrive. The alert list
 refreshes every 15 seconds.
 
+The look is a nod to *The Cuckoo's Egg*: a 1980s phosphor terminal, green on black, built
+with plain CSS and no web fonts. Every color pair still meets WCAG AA contrast (5.6:1 or better).
+
 | Desktop | Phone (Spanish) |
 |---|---|
-| ![Dashboard on a desktop](docs/screenshots/dashboard-desktop.jpg) | ![Dashboard on a phone, in Spanish](docs/screenshots/dashboard-es-mobile.jpg) |
+| ![Dashboard on a desktop](docs/screenshots/dashboard-desktop.png) | ![Dashboard on a phone, in Spanish](docs/screenshots/dashboard-es-mobile.png) |
 
 ### Languages
 
