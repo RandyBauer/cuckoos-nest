@@ -123,6 +123,18 @@ deployment. A test fails the build if a class the diagrams name is renamed, or i
 controller or service is missing from them. The reasons behind the main design choices are in
 [eight short decision records](docs/adr/README.md).
 
+## API and code documentation
+
+- **MCP API reference:** [docs/MCP.md](docs/MCP.md) covers every tool, parameter, response
+  shape, and error, plus a raw `curl` session. A test fails the build if a tool or parameter is
+  added without being documented there.
+- **Javadoc:** published with every push to `main` at
+  **https://randybauer.github.io/cuckoos-nest/**, together with the accessibility reports.
+  `./gradlew check` runs Javadoc's doclint, so a broken `{@link}` or malformed comment fails CI.
+- There is deliberately no OpenAPI/Swagger page. The only other HTTP endpoints are the tripwires,
+  and a public Swagger page for them would be a map of the traps
+  ([why](docs/MCP.md#why-there-is-no-openapi--swagger-page)).
+
 ## Tech stack
 
 Java 21 · Spring Boot 4.2 · Spring AI MCP server · PostgreSQL · Redis · Gradle
