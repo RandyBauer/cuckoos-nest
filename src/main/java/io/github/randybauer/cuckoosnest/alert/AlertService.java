@@ -3,6 +3,7 @@ package io.github.randybauer.cuckoosnest.alert;
 import io.github.randybauer.cuckoosnest.decoy.Decoy;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -90,6 +91,27 @@ public class AlertService {
     public List<Alert> recent(Duration window, int limit) {
         int safeLimit = Math.clamp(limit, 1, MAX_LIMIT);
         return alerts.findByTouchedAtAfterOrderByTouchedAtDesc(clock.instant().minus(window), Limit.of(safeLimit));
+    }
+
+    /**
+     * Numbers for the dashboard's summary strip.
+     *
+     * @param touches alerts recorded in the window
+     * @param agentTouches of those, how many came from AI agents (channel MCP)
+     * @param lastTouch the newest alert ever recorded, or {@code null} if there are none
+     */
+    public record Summary(long touches, long agentTouches, Instant lastTouch) {}
+
+    /** Counts for the dashboard's summary strip over the last {@code window}. */
+    @Transactional(readOnly = true)
+    public Summary summary(Duration window) {
+        Instant since = clock.instant().minus(window);
+        return new Summary(
+                alerts.countByTouchedAtAfter(since),
+                alerts.countByChannelAndTouchedAtAfter(Alert.Channel.MCP, since),
+                alerts.findFirstByOrderByTouchedAtDesc()
+                        .map(Alert::getTouchedAt)
+                        .orElse(null));
     }
 
     /** How many alerts each decoy has. Decoys with none are absent from the map. */

@@ -20,6 +20,12 @@ public interface AlertRepository extends JpaRepository<Alert, Long> {
 
     long countByDecoyId(UUID decoyId);
 
+    long countByTouchedAtAfter(Instant since);
+
+    long countByChannelAndTouchedAtAfter(Alert.Channel channel, Instant since);
+
+    Optional<Alert> findFirstByOrderByTouchedAtDesc();
+
     /** Number of alerts per decoy id, in one query. */
     @Query("select a.decoy.id as decoyId, count(a) as alerts from Alert a group by a.decoy.id")
     List<DecoyAlertCount> countPerDecoy();
