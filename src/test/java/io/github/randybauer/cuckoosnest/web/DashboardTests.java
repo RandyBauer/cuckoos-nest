@@ -130,7 +130,36 @@ class DashboardTests {
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
-        assertThat(next).contains("Señuelos");
+        assertThat(next).contains("Registro de señuelos");
+    }
+
+    @Test
+    void theSummaryStripCountsTouchesAndAgents() throws Exception {
+        Decoy link = decoys.create("URL", "Strip link", null);
+        Decoy tool = decoys.create("MCP_TOOL", "Strip tool", null);
+        alerts.record(link, Alert.Channel.HTTP, "203.0.113.20", "curl/8", Map.of());
+        alerts.record(tool, Alert.Channel.MCP, null, "claude-code/2.1", Map.of("tool", tool.getToken()));
+
+        String html = page("/");
+
+        assertThat(html)
+                .contains("Touches · 24 h")
+                .contains("Agents caught · 24 h")
+                .contains("just now")
+                .contains("claude-code/2.1")
+                .contains(tool.getToken());
+    }
+
+    @Test
+    void theKindPickerOffersLinkFirstAndChecked() throws Exception {
+        String html = page("/");
+
+        int link = html.indexOf("value=\"URL\"");
+        int key = html.indexOf("value=\"CREDENTIAL\"");
+        int tool = html.indexOf("value=\"MCP_TOOL\"");
+        assertThat(link).isPositive().isLessThan(key);
+        assertThat(key).isLessThan(tool);
+        assertThat(html.substring(link - 60, link + 40)).contains("checked");
     }
 
     @Test

@@ -2,10 +2,19 @@
 <html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head(#{login.title})}"></head>
 <body class="center">
-<main class="card narrow">
-    <div th:replace="~{fragments/layout :: languages}"></div>
-    <h1 th:text="#{app.name}">The Cuckoo's Nest</h1>
-    <p class="muted" th:text="#{app.tagline}">Honeytokens that catch whoever touches them.</p>
+<main class="terminal login">
+    <div class="login-top">
+        <div class="brand">
+            <svg th:replace="~{fragments/layout :: logo}"></svg>
+            <div>
+                <h1 class="title" th:text="#{app.name}">The Cuckoo's Nest</h1>
+                <p class="dim"><span th:text="#{app.version}">v1.0</span> · <span th:text="#{app.console}">honeytoken console</span></p>
+            </div>
+        </div>
+        <div th:replace="~{fragments/layout :: languages}"></div>
+    </div>
+
+    <p class="dim prompt-line"><span aria-hidden="true">&gt; </span><span th:text="#{login.prompt}">Authorized operators only.</span></p>
 
     <p th:if="${param.error}" class="notice error" role="alert" th:text="#{login.error}">Wrong username or password.</p>
     <p th:if="${param.logout}" class="notice" role="status" th:text="#{login.loggedOut}">You are signed out.</p>
@@ -17,8 +26,9 @@
         <label for="password" th:text="#{login.password}">Password</label>
         <input id="password" name="password" type="password" autocomplete="current-password" required>
 
-        <button type="submit" th:text="#{login.submit}">Sign in</button>
+        <button type="submit" class="primary" th:text="#{login.submit}">Sign in</button>
     </form>
+    <p class="dim tagline" th:text="#{app.tagline}">Honeytokens that catch whoever touches them.</p>
 </main>
 </body>
 </html>
