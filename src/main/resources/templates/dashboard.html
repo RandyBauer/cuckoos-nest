@@ -4,60 +4,82 @@
 <body>
 <a class="skip" href="#main" th:text="#{app.skip}">Skip to main content</a>
 
+<div class="screen">
 <header class="bar">
-    <strong th:text="#{app.name}">The Cuckoo's Nest</strong>
+    <div class="brand">
+        <svg th:replace="~{fragments/layout :: logo}"></svg>
+        <span class="title" th:text="#{app.name}">The Cuckoo's Nest</span>
+        <span class="dim ver"><span th:text="#{app.version}">v1.0</span> · <span th:text="#{app.console}">honeytoken console</span></span>
+    </div>
     <div class="bar-right">
         <div th:replace="~{fragments/layout :: languages}"></div>
         <form th:action="@{/logout}" method="post" class="inline">
-            <span class="muted" th:text="#{header.signedInAs(${username})}">Signed in as admin</span>
-            <button type="submit" class="link" th:text="#{header.signOut}">Sign out</button>
+            <span class="dim" th:text="#{header.signedInAs(${username})}">Signed in as admin</span>
+            <button type="submit" class="key" th:text="#{header.signOut}">Sign out</button>
         </form>
     </div>
 </header>
 
-<main id="main" class="grid">
+<main id="main">
+    <section class="stats" th:aria-label="#{stats.label}">
+        <div><span class="k" th:text="#{stats.active}">Active decoys</span>
+            <span class="v" th:text="${#numbers.formatInteger(stats.activeDecoys, 3)}">003</span></div>
+        <div><span class="k" th:text="#{stats.touches}">Touches · 24 h</span>
+            <span class="v" th:classappend="${stats.touches > 0} ? 'alarm'" th:text="${#numbers.formatInteger(stats.touches, 3)}">003</span></div>
+        <div><span class="k" th:text="#{stats.agents}">Agents caught · 24 h</span>
+            <span class="v" th:classappend="${stats.agentTouches > 0} ? 'agent'" th:text="${#numbers.formatInteger(stats.agentTouches, 3)}">001</span></div>
+        <div><span class="k" th:text="#{stats.last}">Last touch</span>
+            <span class="v small" th:text="#{${stats.lastTouch.key}(${stats.lastTouch.count})}">2 min ago</span></div>
+    </section>
+
     <!-- Messages after an action. role="status" makes screen readers announce them. -->
-    <div class="full" role="status">
-        <div th:if="${createdBait}" class="notice">
-            <p><strong th:text="#{create.done}">Decoy created. Plant this bait:</strong></p>
+    <div role="status">
+        <div th:if="${createdBait}" class="notice bait-ready">
+            <p><strong th:text="#{create.done}">Bait ready. Plant it:</strong></p>
             <pre class="bait" th:text="${createdBait}">https://nest.example.com/t/abc</pre>
-            <p class="muted" th:text="#{create.copyHint}">Select the text and copy it into place.</p>
+            <p class="dim" th:text="#{create.copyHint}">Select the text and copy it into place.</p>
         </div>
         <p th:if="${retired}" class="notice" th:text="#{decoys.retired}">Decoy retired.</p>
         <p th:if="${errorKey}" class="notice error" th:text="#{${errorKey}}">A name is required.</p>
     </div>
 
-    <section class="card" aria-labelledby="create-heading">
-        <h2 id="create-heading" th:text="#{create.heading}">Plant a decoy</h2>
-        <p class="muted" th:text="#{create.intro}">Pick a kind of decoy...</p>
-        <form th:action="@{/decoys}" method="post">
-            <label for="type" th:text="#{create.type}">Kind of decoy</label>
-            <select id="type" name="type">
-                <option th:each="t : ${types}" th:value="${t}" th:text="#{'decoy.type.' + ${t}}">Link (URL)</option>
-            </select>
+    <div class="grid">
+        <section class="box" aria-labelledby="create-heading">
+            <h2 id="create-heading" th:text="#{create.heading}">Plant a decoy</h2>
+            <p class="dim" th:text="#{create.intro}">Pick a kind...</p>
+            <form th:action="@{/decoys}" method="post">
+                <fieldset class="kinds">
+                    <legend th:text="#{create.type}">Kind of decoy</legend>
+                    <label class="kind" th:each="t, st : ${types}">
+                        <input type="radio" name="type" th:value="${t}" th:checked="${st.first}" required>
+                        <span class="kind-name" th:text="#{'kind.' + ${t} + '.name'}">Link</span>
+                        <span class="kind-hint" th:text="#{'kind.' + ${t} + '.hint'}">a URL nobody should open</span>
+                    </label>
+                </fieldset>
 
-            <label for="label" th:text="#{create.label}">Name</label>
-            <input id="label" name="label" type="text" maxlength="200" required aria-describedby="label-hint">
-            <p id="label-hint" class="hint" th:text="#{create.label.hint}">For example: ...</p>
+                <label for="label" th:text="#{create.label}">Name</label>
+                <input id="label" name="label" type="text" maxlength="200" required aria-describedby="label-hint">
+                <p id="label-hint" class="hint" th:text="#{create.label.hint}">For example: ...</p>
 
-            <label for="location" th:text="#{create.location}">Where you will plant it (optional)</label>
-            <input id="location" name="location" type="text" maxlength="500">
+                <label for="location" th:text="#{create.location}">Where you will plant it (optional)</label>
+                <input id="location" name="location" type="text" maxlength="500">
 
-            <button type="submit" th:text="#{create.submit}">Create decoy</button>
-        </form>
-    </section>
+                <button type="submit" class="primary" th:text="#{create.submit}">Plant decoy</button>
+            </form>
+        </section>
 
-    <section class="card" aria-labelledby="alerts-heading">
-        <h2 id="alerts-heading" th:text="#{alerts.heading}">Recent alerts</h2>
-        <p class="hint" th:text="#{alerts.autoRefresh}">This list refreshes every 15 seconds.</p>
-        <div id="alerts" aria-live="polite" th:data-fragment="@{/alerts/fragment}">
-            <div th:replace="~{fragments/alerts :: alerts}"></div>
-        </div>
-    </section>
+        <section class="box" aria-labelledby="alerts-heading">
+            <h2 id="alerts-heading" th:text="#{alerts.heading}">Touch log</h2>
+            <p class="hint live"><span class="pulse" aria-hidden="true"></span><span th:text="#{alerts.live}">Live</span></p>
+            <div id="alerts" aria-live="polite" th:data-fragment="@{/alerts/fragment}">
+                <div th:replace="~{fragments/alerts :: alerts}"></div>
+            </div>
+        </section>
+    </div>
 
-    <section class="card full" aria-labelledby="decoys-heading">
-        <h2 id="decoys-heading" th:text="#{decoys.heading}">Decoys</h2>
-        <p th:if="${#lists.isEmpty(decoys)}" class="muted" th:text="#{decoys.none}">No decoys yet.</p>
+    <section class="box wide" aria-labelledby="decoys-heading">
+        <h2 id="decoys-heading" th:text="#{decoys.heading}">Decoy register</h2>
+        <p th:if="${#lists.isEmpty(decoys)}" class="dim" th:text="#{decoys.none}">No decoys yet.</p>
         <table th:unless="${#lists.isEmpty(decoys)}" class="stack">
             <caption class="visually-hidden" th:text="#{decoys.caption}">All decoys</caption>
             <thead>
@@ -65,32 +87,32 @@
                 <th scope="col" th:text="#{decoys.col.name}">Name</th>
                 <th scope="col" th:text="#{decoys.col.kind}">Kind</th>
                 <th scope="col" th:text="#{decoys.col.where}">Planted at</th>
-                <th scope="col" th:text="#{decoys.col.created}">Created</th>
+                <th scope="col" th:text="#{decoys.col.token}">Token</th>
                 <th scope="col" th:text="#{decoys.col.status}">Status</th>
-                <th scope="col" th:text="#{decoys.col.alerts}">Alerts</th>
-                <th scope="col" th:text="#{decoys.col.bait}">Bait</th>
+                <th scope="col" th:text="#{decoys.col.alerts}">Touches</th>
                 <th scope="col" th:text="#{decoys.col.actions}">Actions</th>
             </tr>
             </thead>
             <tbody>
             <tr th:each="d : ${decoys}" th:classappend="${d.active} ? '' : 'retired'">
-                <td th:data-label="#{decoys.col.name}" th:text="${d.label}">Fake admin page</td>
-                <td th:data-label="#{decoys.col.kind}" th:text="#{'decoy.type.' + ${d.type}}">Link (URL)</td>
+                <td th:data-label="#{decoys.col.name}"><span th:text="${d.label}" th:title="${d.created}">Fake admin page</span></td>
+                <td th:data-label="#{decoys.col.kind}" class="kind-cell" th:title="#{'decoy.type.' + ${d.type}}"
+                    th:text="#{'kind.' + ${d.type} + '.name'}">Link</td>
                 <td th:data-label="#{decoys.col.where}" class="wrap"
                     th:text="${d.location} ?: #{decoys.unknownLocation}">docs/ADMIN.md</td>
-                <td th:data-label="#{decoys.col.created}" th:text="${d.created}">2026-12-01 12:00 UTC</td>
-                <td th:data-label="#{decoys.col.status}"
-                    th:text="${d.active} ? #{decoys.status.active} : #{decoys.status.retired}">Active</td>
-                <td th:data-label="#{decoys.col.alerts}" th:text="${d.alerts}">0</td>
-                <td th:data-label="#{decoys.col.bait}">
+                <td th:data-label="#{decoys.col.token}" class="token wrap" th:text="${d.token}">8kQ2vX7mRw4LpZ0aNc5TyU</td>
+                <td th:data-label="#{decoys.col.status}">
+                    <span th:class="${d.active} ? 'status on' : 'status off'"
+                          th:text="${d.active} ? #{decoys.status.active} : #{decoys.status.retired}">Armed</span></td>
+                <td th:data-label="#{decoys.col.alerts}" th:classappend="${d.alerts > 0} ? 'hot'"
+                    th:text="${#numbers.formatInteger(d.alerts, 3)}">001</td>
+                <td th:data-label="#{decoys.col.actions}" class="actions">
                     <details>
-                        <summary th:text="#{decoys.showBait}">Show bait</summary>
+                        <summary th:text="#{decoys.showBait}">Bait</summary>
                         <pre class="bait" th:text="${d.bait}">https://nest.example.com/t/abc</pre>
                     </details>
-                </td>
-                <td th:data-label="#{decoys.col.actions}">
                     <form th:if="${d.active}" th:action="@{/decoys/{id}/retire(id=${d.id})}" method="post">
-                        <button type="submit" class="secondary" th:aria-label="#{decoys.retire.label(${d.label})}"
+                        <button type="submit" class="danger" th:aria-label="#{decoys.retire.label(${d.label})}"
                                 th:text="#{decoys.retire}">Retire</button>
                     </form>
                 </td>
@@ -99,6 +121,7 @@
         </table>
     </section>
 </main>
+</div>
 
 <script th:src="@{/js/alerts-refresh.js}" defer></script>
 </body>
