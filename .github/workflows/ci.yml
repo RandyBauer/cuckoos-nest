@@ -90,7 +90,7 @@ jobs:
           path: coverage
 
       - name: Generate badges
-        uses: cicirello/jacoco-badge-generator@v2.12.1
+        uses: cicirello/jacoco-badge-generator@v2.13.0
         with:
           jacoco-csv-file: coverage/jacocoTestReport.csv
           badges-directory: badges
